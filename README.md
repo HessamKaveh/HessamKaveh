@@ -14,26 +14,38 @@ Most of my repositories are small studies built around one question: not "can I 
 robot (or a clinician) trust what the model says, and when does it quietly fail?*
 
 
+Six of them are now small **pip-installable tools**, each shipped with the study that shaped it:
+
 <p align="center">
-  <a href="https://github.com/HessamKaveh/6d-pose-screw-detection"><img src="https://raw.githubusercontent.com/HessamKaveh/6d-pose-screw-detection/main/results/figures/demo.gif" width="32%" alt="screw 6D pose"></a>
-  <a href="https://github.com/HessamKaveh/pose-safety-margins"><img src="assets/pose.gif" width="32%" alt="conformal keypoint margins"></a>
-  <a href="https://github.com/HessamKaveh/segmentation-risk-control"><img src="assets/segmentation.gif" width="32%" alt="risk-controlled masks"></a>
-<br><sub>6D screw pose from RGB-D · 90 % conformal safety discs on keypoints as the camera degrades · risk-controlled masks (VOC-calibrated, shown on COCO) under motion blur</sub>
+  <a href="https://github.com/HessamKaveh/sensoraug"><img src="assets/sensoraug.gif" width="49%" alt="label-free fix for camera corruptions"></a>
+  <a href="https://github.com/HessamKaveh/slowtrack"><img src="assets/slowtrack.gif" width="49%" alt="people tracking at a few Hz"></a>
+  <a href="https://github.com/HessamKaveh/posemargins"><img src="assets/posemargins.gif" width="49%" alt="conformal safety discs on keypoints"></a>
+  <a href="https://github.com/HessamKaveh/riskmask"><img src="assets/riskmask.gif" width="49%" alt="risk-controlled masks under motion blur"></a>
+  <a href="https://github.com/HessamKaveh/teachable"><img src="assets/teachable.gif" width="49%" alt="few-shot object teaching with I don't know"></a>
+  <a href="https://github.com/HessamKaveh/cad2scan"><img src="assets/cad2scan.gif" width="49%" alt="CAD model vs simulated depth scan"></a>
+<br><sub>Footage: MOT17 (MOTChallenge, CC BY-NC-SA 3.0) · CORe50 · ModelNet40 · scikit-image test images (public domain)</sub>
 </p>
 
 ---
 
-### 🔬 Research questions
+### 🛠️ Tools for robot perception
 
-| Question | Short answer |
-|---|---|
-| [**How close can a robot get to a person?**](https://github.com/HessamKaveh/pose-safety-margins)<br><sub>Conformal safety margins for human keypoints · COCO</sub> | Per-joint 90 % discs leave half of all people with a joint outside; a whole-body score restores the guarantee, but motion blur breaks it (52–86 % coverage). |
-| [**Which explanations of a dental AI model can be trusted?**](https://github.com/HessamKaveh/caries-xai)<br><sub>Caries detection on intraoral photos · AlphaDent</sub> | Integrated Gradients agrees best with expert lesion masks (71 % pointing game, Grad-CAM 55 %); random splits instead of per-patient ones inflate AUROC by 3 points. |
-| [**Does a point-cloud classifier survive a real depth camera?**](https://github.com/HessamKaveh/3d-pointcloud-classification)<br><sub>PointNet / DGCNN · ModelNet40 vs simulated RGB-D scans</sub> | No: 92 % on CAD models drops to 16 % on realistic scans. Training on simulated scans brings it back to 80 %. |
-| [**Can a segmentation mask come with a guarantee?**](https://github.com/HessamKaveh/segmentation-risk-control)<br><sub>Conformal risk control · DeepLabV3 / LR-ASPP · PASCAL VOC</sub> | Yes on clean images (missed object pixels 28 % → 10 %), but small objects stay under-covered and motion blur breaks it (56 % missed). |
-| [**Can a few-shot classifier say "I don't know"?**](https://github.com/HessamKaveh/few-shot-open-set)<br><sub>Open-set few-shot recognition · CIFAR-100</sub> | Barely: while keeping 95 % of taught objects, at least 59 % of never-taught objects are still accepted. |
-| [**Does self-supervision make vision robust, or just label-efficient?**](https://github.com/HessamKaveh/simclr-contrastive-learning)<br><sub>SimCLR vs supervised · CIFAR-10 with camera corruptions</sub> | Only label-efficient. Putting the camera's corruptions into the SimCLR augmentations adds robustness, matching supervised training with 10× more labels. |
+| Tool | Question | What the study found |
+|---|---|---|
+| [**sensoraug**](https://github.com/HessamKaveh/sensoraug) | Can a robot undo its camera's blur and darkness without labels? | Frozen DINOv2 drops from 96 % to 33 % under heavy motion blur. An adapter trained on about 1,000 **unlabelled** frames lifts camera-corruption accuracy from 78 to 88-89 %, with the existing head unchanged. |
+| [**slowtrack**](https://github.com/HessamKaveh/slowtrack) | Can a robot track people when its detector runs at 3-6 Hz? | With a life cycle in seconds and camera-motion compensation, tracking at 6 Hz keeps identities better than stock SORT at 30 Hz (IDF1 67.0 vs 63.3). Safety margins that repair themselves online bring the hardest scene from 32 % to 88 % coverage. |
+| [**posemargins**](https://github.com/HessamKaveh/posemargins) | How close can a robot get to a person? | A 90 % disc per joint leaves 45 % of people with a joint outside. Whole-body discs restore 90 % (median 30 cm with YOLO11s), but motion blur breaks the guarantee, so calibrate on your own camera. |
+| [**riskmask**](https://github.com/HessamKaveh/riskmask) | Can a segmentation mask come with a guarantee? | Yes, on the data it was calibrated on. Calibrating per predicted size cuts small-object misses from 21 % to 9 %. A pool of other corruptions covers an unseen one (49 % → 14 % missed), but not a new kind (overexposure). |
+| [**teachable**](https://github.com/HessamKaveh/teachable) | Can a robot taught a few objects say "I don't know"? | DINOv2 and 5 images recognise 88 % of taught objects in a new place, and a threshold calibrated across places keeps 94 % of them. But 84 % of similar untaught objects (someone else's cup) still get through. |
+| [**cad2scan**](https://github.com/HessamKaveh/cad2scan) | Does a point-cloud classifier survive a real depth camera? | On 14,197 real scans, the ModelNet40 benchmark ranks models in reverse. Training on simulated scans adds 10 points; the object's metric size alone beats every CAD-trained network. |
 
+<sub>Each repository has a quickstart, tests, CI, a v2.0.0 release and an honest limitations section.</sub>
+
+### 🔬 Other studies
+
+* [**Which explanations of a dental AI model can be trusted?**](https://github.com/HessamKaveh/caries-xai) Caries detection on intraoral
+  photos (AlphaDent): Integrated Gradients agrees best with expert lesion masks (71 % pointing game, Grad-CAM 55 %),
+  and random splits instead of per-patient ones inflate AUROC by 3 points.
 
 ### 🤖 Robotics
 
@@ -58,7 +70,6 @@ Full list on [Google Scholar](https://scholar.google.com/citations?user=YE8Qk2gA
 
 * [Diabetes risk in NHANES](https://github.com/HessamKaveh/nhanes-sex-ml): Elastic Net vs XGBoost with SHAP, women vs men (R)
 * Reproductions trained on real benchmarks:
-  [multi-object tracking (MOT17)](https://github.com/HessamKaveh/object-tracking-sort) ·
   [optical flow (FlyingChairs → KITTI)](https://github.com/HessamKaveh/optical-flow-estimation) ·
   [human pose (COCO)](https://github.com/HessamKaveh/human-pose-estimation) ·
   [video action recognition (UCF101)](https://github.com/HessamKaveh/video-action-recognition) ·
