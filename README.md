@@ -14,16 +14,17 @@ Most of my repositories are small studies built around one question: not "can I 
 robot (or a clinician) trust what the model says, and when does it quietly fail?*
 
 
-Six of them are now small **pip-installable tools**, each shipped with the study that shaped it:
+Seven of them are now small **pip-installable tools**, each shipped with the study that shaped it:
 
 <p align="center">
+  <a href="https://github.com/HessamKaveh/screwpose"><img src="assets/screwpose.gif" width="49%" alt="screw axis and calibrated angle margins on real photos"></a>
   <a href="https://github.com/HessamKaveh/sensoraug"><img src="assets/sensoraug.gif" width="49%" alt="label-free fix for camera corruptions"></a>
   <a href="https://github.com/HessamKaveh/slowtrack"><img src="assets/slowtrack.gif" width="49%" alt="people tracking at a few Hz"></a>
   <a href="https://github.com/HessamKaveh/posemargins"><img src="assets/posemargins.gif" width="49%" alt="conformal safety discs on keypoints"></a>
   <a href="https://github.com/HessamKaveh/riskmask"><img src="assets/riskmask.gif" width="49%" alt="risk-controlled masks under motion blur"></a>
   <a href="https://github.com/HessamKaveh/teachable"><img src="assets/teachable.gif" width="49%" alt="few-shot object teaching with I don't know"></a>
   <a href="https://github.com/HessamKaveh/cad2scan"><img src="assets/cad2scan.gif" width="49%" alt="CAD model vs simulated depth scan"></a>
-<br><sub>Footage: MOT17 (MOTChallenge, CC BY-NC-SA 3.0) · CORe50 · ModelNet40 · scikit-image test images (public domain)</sub>
+<br><sub>Footage: MVTec Screws (CC BY-NC-SA 4.0) · MOT17 (MOTChallenge, CC BY-NC-SA 3.0) · CORe50 · ModelNet40 · scikit-image test images (public domain)</sub>
 </p>
 
 ---
@@ -32,6 +33,7 @@ Six of them are now small **pip-installable tools**, each shipped with the study
 
 | Tool | Question | What the study found |
 |---|---|---|
+| [**screwpose**](https://github.com/HessamKaveh/screwpose) | Does a screw detector trained on synthetic images work on real photos? | Screws yes, nuts no (mAP@0.5 0.94 vs 0.63). Ten labelled real photos lift box mAP from 0.42 to 0.78. The training-free axis is within 0.7° (median), and one 90 % angle margin covers only 87 % of cluttered screws; margins per clutter level (4.5° to 11.7°) bring them to 91 %. |
 | [**sensoraug**](https://github.com/HessamKaveh/sensoraug) | Can a robot undo its camera's blur and darkness without labels? | Frozen DINOv2 drops from 96 % to 33 % under heavy motion blur. An adapter trained on about 1,000 **unlabelled** frames lifts camera-corruption accuracy from 78 to 88-89 %, with the existing head unchanged. |
 | [**slowtrack**](https://github.com/HessamKaveh/slowtrack) | Can a robot track people when its detector runs at 3-6 Hz? | With a life cycle in seconds and camera-motion compensation, tracking at 6 Hz keeps identities better than stock SORT at 30 Hz (IDF1 67.0 vs 63.3). Safety margins that repair themselves online bring the hardest scene from 32 % to 88 % coverage. |
 | [**posemargins**](https://github.com/HessamKaveh/posemargins) | How close can a robot get to a person? | A 90 % disc per joint leaves 45 % of people with a joint outside. Whole-body discs restore 90 % (median 30 cm with YOLO11s), but motion blur breaks the guarantee, so calibrate on your own camera. |
@@ -49,8 +51,6 @@ Six of them are now small **pip-installable tools**, each shipped with the study
 
 ### 🤖 Robotics
 
-* [**screwpose**](https://github.com/HessamKaveh/6d-pose-screw-detection): model-free screw/nut detection (YOLO11) and
-  6D pose from RGB-D for bin-picking. Median position error 0.37 mm; 96 % of objects within 5 mm / 5°.
 * At IIT: ROS 2 perception for UR5e and UR15 arms with a ZED 2i stereo camera, including hand-eye calibration and
   screw detection and tracking.
 
